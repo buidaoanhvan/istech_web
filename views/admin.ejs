@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISTECH Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 h-screen overflow-hidden">
+    <div id="app" class="h-full flex">
+
+        <!-- Login Form Overlay -->
+        <div v-if="!token" class="fixed inset-0 bg-gray-900 flex items-center justify-center z-50">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+                <div class="text-center mb-8">
+                    <img src="/logo.png" alt="ISTECH"
+                        class="h-16 w-auto mx-auto mb-4 bg-gray-50 p-2 rounded-lg border border-gray-100">
+                    <h2 class="text-2xl font-bold text-slate-800">Hệ Thống Quản Trị</h2>
+                    <p class="text-gray-500 mt-2 text-sm">Vui lòng đăng nhập để tiếp tục</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-700">Tài khoản</label>
+                        <input v-model="loginForm.username"
+                            class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                            placeholder="admin">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1 text-gray-700">Mật khẩu</label>
+                        <input type="password" v-model="loginForm.password"
+                            class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                            placeholder="******">
+                    </div>
+                    <button @click="login"
+                        class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30">Đăng
+                        Nhập</button>
+                    <p v-if="loginError" class="text-red-500 text-center text-sm font-medium bg-red-50 p-2 rounded">{{
+                        loginError }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside v-if="token" class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20">
+            <div class="h-16 flex items-center justify-center border-b border-slate-800">
+                <img src="/logo.png" alt="ISTECH" class="h-10 w-auto invert brightness-0">
+            </div>
+            <nav class="flex-1 px-3 py-6 space-y-1">
+                <a href="#" @click.prevent="view = 'posts'; showForm = false; editMode = false"
+                    class="flex items-center px-4 py-3 rounded-lg font-medium transition-colors"
+                    :class="view === 'posts' ? 'bg-blue-600/10 text-blue-400 border-l-4 border-blue-500' : 'text-slate-400 hover:bg-slate-800 hover:text-white'">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                        </path>
+                    </svg>
+                    Bài Viết
+                </a>
+                <a href="#" @click.prevent="view = 'categories'; showForm = false"
+                    class="flex items-center px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-colors"
+                    :class="{ 'bg-blue-600/10 text-blue-400 border-l-4 border-blue-500': view === 'categories' }">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                        </path>
+                    </svg>
+                    Danh Mục
+                </a>
+                <a href="#"
+                    class="flex items-center px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Media
+                </a>
+                <a href="#" @click.prevent="view = 'settings'; showForm = false"
+                    class="flex items-center px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition-colors"
+                    :class="{ 'bg-blue-600/10 text-blue-400 border-l-4 border-blue-500': view === 'settings' }">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Cài Đặt
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button @click="logout"
+                    class="flex items-center w-full px-4 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div v-if="token" class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <header class="h-16 bg-white shadow-sm flex items-center justify-between px-8 z-10">
+                <h2 class="text-xl font-bold text-slate-800">
+                    <span v-if="view === 'posts'">{{ showForm ? (editMode ? 'Sửa Bài Viết' : 'Thêm Bài Viết Mới') :
+                        'Danh Sách Bài Viết' }}</span>
+                    <span v-if="view === 'categories'">Quản Lý Danh Mục</span>
+                    <span v-if="view === 'settings'">Cài Đặt SEO & Website</span>
+                </h2>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-500">Xin chào, <strong>Admin</strong></span>
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                        A</div>
+                </div>
+            </header>
+
+            <!-- Scrollable Area -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-8">
+
+                <!-- SETTINGS VIEW -->
+                <div v-if="view === 'settings'">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 max-w-3xl mx-auto">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Tiêu đề Website
+                                    (Title)</label>
+                                <input v-model="settings.title"
+                                    class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Mô tả (Meta
+                                    Description)</label>
+                                <textarea v-model="settings.description" rows="3"
+                                    class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Từ khóa (Keywords)</label>
+                                <input v-model="settings.keywords"
+                                    class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="web design, seo, marketing...">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Logo Website</label>
+                                <div class="flex gap-2">
+                                    <input v-model="settings.logo"
+                                        class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                                    <input type="file" @change="uploadLogo" class="hidden" id="logoInput">
+                                    <button onclick="document.getElementById('logoInput').click()"
+                                        class="bg-gray-200 px-4 rounded hover:bg-gray-300">Upload</button>
+                                </div>
+                                <img v-if="settings.logo" :src="settings.logo"
+                                    class="mt-4 h-16 object-contain rounded border bg-gray-100 p-2">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Ảnh chia sẻ MXH (OG
+                                    Image)</label>
+                                <div class="flex gap-2">
+                                    <input v-model="settings.og_image"
+                                        class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                                    <input type="file" @change="uploadSettingImage" class="hidden" id="ogInput">
+                                    <button onclick="document.getElementById('ogInput').click()"
+                                        class="bg-gray-200 px-4 rounded hover:bg-gray-300">Upload</button>
+                                </div>
+                                <img v-if="settings.og_image" :src="settings.og_image"
+                                    class="mt-4 h-32 object-cover rounded border">
+                            </div>
+
+                            <div class="pt-6 border-t border-gray-100">
+                                <h3 class="font-bold text-lg text-slate-800 mb-4">Thông tin liên hệ</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Địa chỉ</label>
+                                        <input v-model="settings.address"
+                                            class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Hotline</label>
+                                        <input v-model="settings.hotline"
+                                            class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                                        <input v-model="settings.email"
+                                            class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Link Tư Vấn
+                                            (Messenger/Zalo)</label>
+                                        <input v-model="settings.consultation_link"
+                                            class="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                            placeholder="https://m.me/...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-6 border-t border-gray-100 flex justify-end">
+                                <button @click="saveSettings"
+                                    class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 font-bold shadow-lg">Lưu
+                                    Cài Đặt</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORIES VIEW -->
+                <div v-if="view === 'categories'">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-3xl mx-auto">
+                        <div class="flex gap-4 mb-6">
+                            <input v-model="newCategory" @keyup.enter="addCategory"
+                                placeholder="Nhập tên danh mục mới..."
+                                class="flex-1 border rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500">
+                            <button @click="addCategory"
+                                class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium">Thêm</button>
+                        </div>
+
+                        <ul class="divide-y divide-gray-100">
+                            <li v-for="(cat, index) in categories" :key="index"
+                                class="py-4 flex justify-between items-center hover:bg-gray-50 px-4 rounded-lg transition-colors">
+                                <span class="font-medium text-slate-700">{{ cat }}</span>
+                                <button @click="deleteCategory(index)"
+                                    class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-full">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                        </path>
+                                    </svg>
+                                </button>
+                            </li>
+                        </ul>
+                        <div v-if="categories.length === 0" class="text-center text-gray-400 py-8">Chưa có danh mục nào.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post List View -->
+                <div v-if="view === 'posts' && !showForm">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-64">
+                            <input type="text" placeholder="Tìm kiếm bài viết..."
+                                class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <button @click="showForm = true; editMode = false; resetForm()"
+                            class="bg-blue-600 text-white px-6 py-2.5 rounded-lg hover:bg-blue-700 shadow-md font-medium flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Viết bài mới
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Bài viết</th>
+                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Danh mục</th>
+                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Ngày đăng</th>
+                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm text-center">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr v-for="(post, index) in posts" :key="index"
+                                    class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-4">
+                                            <img :src="post.thumbnail"
+                                                class="w-12 h-12 object-cover rounded-lg border border-gray-200"
+                                                onerror="this.src='https://via.placeholder.com/150'">
+                                            <span class="font-medium text-slate-800 line-clamp-1 max-w-md">{{ post.title
+                                                }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span
+                                            class="px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-600">{{
+                                            post.category }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-500 text-sm">{{ post.date }}</td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex justify-center gap-2">
+                                            <a :href="'/blog/' + post.slug" target="_blank"
+                                                class="text-gray-400 hover:text-blue-500 p-2 rounded-full hover:bg-blue-50 transition-colors"
+                                                title="Xem">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                                    </path>
+                                                </svg>
+                                            </a>
+                                            <button @click="editPost(index)"
+                                                class="text-gray-400 hover:text-blue-500 p-2 rounded-full hover:bg-blue-50 transition-colors"
+                                                title="Sửa">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                            <button @click="deletePost(index)"
+                                                class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors"
+                                                title="Xóa">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div v-if="posts.length === 0" class="p-8 text-center text-gray-500">Chưa có bài viết nào. Hãy
+                            thêm bài mới!</div>
+                    </div>
+                </div>
+
+                <!-- Editor Form -->
+                <div v-if="showForm" class="bg-white rounded-xl shadow-lg border border-gray-200">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-xl">
+                        <h3 class="font-bold text-gray-700">Thông tin bài viết</h3>
+                        <div class="space-x-3">
+                            <button @click="showForm = false"
+                                class="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition-colors">Hủy
+                                bỏ</button>
+                            <button @click="savePost"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold shadow-md">Lưu
+                                & Đăng</button>
+                        </div>
+                    </div>
+
+                    <div class="p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Main Fields -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Tiêu đề bài viết</label>
+                                <input v-model="form.title" @input="generateSlug"
+                                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none text-lg font-medium"
+                                    placeholder="Nhập tiêu đề...">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Đường dẫn (Slug)</label>
+                                <div class="flex">
+                                    <input v-model="form.slug"
+                                        class="w-full border border-gray-300 rounded-r-lg p-2 bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none text-sm text-gray-600">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Từ khóa (Keywords)</label>
+                                <input v-model="form.keywords"
+                                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="seo, web design, ...">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Mô tả ngắn
+                                    (Excerpt)</label>
+                                <textarea v-model="form.excerpt" rows="3"
+                                    class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Nội dung
+                                    (Markdown)</label>
+                                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                                    <div
+                                        class="bg-gray-50 border-b border-gray-300 p-2 flex gap-2 text-xs text-gray-600">
+                                        <button class="px-2 py-1 hover:bg-gray-200 rounded">Bold</button>
+                                        <button class="px-2 py-1 hover:bg-gray-200 rounded">Italic</button>
+                                        <button class="px-2 py-1 hover:bg-gray-200 rounded">Link</button>
+                                        <button class="px-2 py-1 hover:bg-gray-200 rounded">Image</button>
+                                        <span class="flex-1"></span>
+                                        <button
+                                            class="px-2 py-1 hover:bg-gray-200 rounded text-blue-600">Preview</button>
+                                    </div>
+                                    <textarea v-model="form.body" rows="15"
+                                        class="w-full p-4 focus:outline-none font-mono text-sm leading-relaxed"
+                                        placeholder="# Viết nội dung tại đây..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar Fields -->
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Danh mục</label>
+                                <select v-model="form.category"
+                                    class="w-full border border-gray-300 rounded-lg p-3 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Ngày đăng</label>
+                                <input v-model="form.date" placeholder="DD MMM YYYY"
+                                    class="w-full border border-gray-300 rounded-lg p-3">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Ảnh đại diện</label>
+                                <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition-colors cursor-pointer"
+                                    onclick="document.getElementById('fileInput').click()">
+                                    <input type="file" @change="uploadImage" class="hidden" id="fileInput">
+                                    <div v-if="!form.thumbnail" class="text-gray-500">
+                                        <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                            </path>
+                                        </svg>
+                                        <span class="text-sm">Click để tải ảnh lên</span>
+                                    </div>
+                                    <img v-else :src="form.thumbnail"
+                                        class="w-full h-40 object-cover rounded-lg shadow-sm">
+                                </div>
+                                <input v-model="form.thumbnail"
+                                    class="w-full mt-2 text-xs border border-gray-200 rounded p-2 text-gray-500"
+                                    placeholder="Hoặc dán URL ảnh...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        const API_URL = '/api'; // Proxied by Nginx
+
+        createApp({
+            data() {
+                return {
+                    view: 'posts', // posts | categories | settings
+                    token: localStorage.getItem('cms_token') || null,
+                    loginForm: { username: '', password: '' },
+                    loginError: '',
+                    posts: [],
+                    categories: [],
+                    settings: { title: '', description: '', keywords: '', og_image: '', address: '', hotline: '', email: '', consultation_link: '', logo: '' },
+                    newCategory: '',
+                    showForm: false,
+                    editMode: false,
+                    editIndex: -1,
+                    editIndex: -1,
+                    form: { title: '', slug: '', date: '', category: '', thumbnail: '', excerpt: '', body: '', keywords: '' }
+                }
+            },
+            async mounted() {
+                if (this.token) {
+                    await this.loadCategories();
+                    await this.loadSettings();
+                    this.loadPosts();
+                }
+            },
+            methods: {
+                // ... login/logout ...
+
+                // SETTINGS
+                async loadSettings() {
+                    const res = await fetch(API_URL + '/settings');
+                    this.settings = await res.json();
+                },
+                async saveSettings() {
+                    await fetch(API_URL + '/settings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + this.token
+                        },
+                        body: JSON.stringify(this.settings)
+                    });
+                    alert('Đã lưu cài đặt!');
+                },
+                async uploadSettingImage(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append('image', file);
+                    const res = await fetch(API_URL + '/upload', {
+                        method: 'POST', headers: { 'Authorization': 'Bearer ' + this.token }, body: formData
+                    });
+                    const data = await res.json();
+                    this.settings.og_image = data.url;
+                },
+                async uploadLogo(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append('image', file);
+                    const res = await fetch(API_URL + '/upload', {
+                        method: 'POST', headers: { 'Authorization': 'Bearer ' + this.token }, body: formData
+                    });
+                    const data = await res.json();
+                    this.settings.logo = data.url;
+                },
+
+                async login() {
+                    try {
+                        const res = await fetch(API_URL + '/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.loginForm)
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            this.token = data.token;
+                            localStorage.setItem('cms_token', this.token);
+                            await this.loadCategories();
+                            await this.loadSettings();
+                            this.loadPosts();
+                            this.loginError = '';
+                        } else {
+                            this.loginError = data.message || 'Đăng nhập thất bại';
+                        }
+                    } catch (e) {
+                        this.loginError = 'Lỗi kết nối server';
+                    }
+                },
+                logout() {
+                    this.token = null;
+                    localStorage.removeItem('cms_token');
+                    this.loginForm = { username: '', password: '' };
+                },
+
+                // CATEGORIES
+                async loadCategories() {
+                    const res = await fetch(API_URL + '/categories');
+                    this.categories = await res.json();
+                    if (this.categories.length > 0 && !this.form.category) {
+                        this.form.category = this.categories[0];
+                    }
+                },
+                async addCategory() {
+                    if (!this.newCategory.trim()) return;
+                    if (this.categories.includes(this.newCategory)) return alert('Danh mục đã tồn tại');
+
+                    this.categories.push(this.newCategory);
+                    await this.saveCategories();
+                    this.newCategory = '';
+                },
+                async deleteCategory(index) {
+                    if (!confirm('Xóa danh mục này?')) return;
+                    this.categories.splice(index, 1);
+                    await this.saveCategories();
+                },
+                async saveCategories() {
+                    await fetch(API_URL + '/categories', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + this.token
+                        },
+                        body: JSON.stringify(this.categories)
+                    });
+                },
+
+                // POSTS
+                generateSlug() {
+                    if (!this.editMode) {
+                        this.form.slug = this.form.title
+                            .toLowerCase()
+                            .normalize('NFD').replace(/[\u0300-\u036f]/g, "")
+                            .replace(/[^a-z0-9\s-]/g, '')
+                            .trim()
+                            .replace(/\s+/g, '-');
+                    }
+                },
+                async loadPosts() {
+                    try {
+                        const res = await fetch(API_URL + '/posts');
+                        const data = await res.json();
+                        this.posts = data.posts || [];
+                    } catch (e) {
+                        if (e.status === 401) this.logout();
+                    }
+                },
+                resetForm() {
+                    this.form = { title: '', slug: '', date: new Date().toDateString(), category: 'Web Design', thumbnail: '', excerpt: '', body: '', keywords: '' };
+                },
+                editPost(index) {
+                    this.form = { ...this.posts[index] };
+                    this.editIndex = index;
+                    this.editMode = true;
+                    this.showForm = true;
+                },
+                async savePost() {
+                    if (this.editMode) {
+                        this.posts[this.editIndex] = { ...this.form };
+                    } else {
+                        this.posts.unshift({ ...this.form });
+                    }
+
+                    // Save to server
+                    await fetch(API_URL + '/posts', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + this.token
+                        },
+                        body: JSON.stringify({ posts: this.posts })
+                    });
+
+                    this.showForm = false;
+                    alert('Đã lưu thành công!');
+                },
+                async deletePost(index) {
+                    if (!confirm('Bạn chắc chắn muốn xóa?')) return;
+                    this.posts.splice(index, 1);
+                    await fetch(API_URL + '/posts', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + this.token
+                        },
+                        body: JSON.stringify({ posts: this.posts })
+                    });
+                },
+                async uploadImage(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const formData = new FormData();
+                    formData.append('image', file);
+
+                    const res = await fetch(API_URL + '/upload', {
+                        method: 'POST',
+                        headers: { 'Authorization': 'Bearer ' + this.token },
+                        body: formData
+                    });
+                    const data = await res.json();
+                    this.form.thumbnail = data.url;
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

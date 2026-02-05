@@ -1,0 +1,14 @@
+{
+  "posts": [
+    {
+      "title": "Xu Hướng Thiết Kế Website Nổi Bật Năm 2026",
+      "slug": "xu-huong-thiet-ke-website-noi-bat-nam-2026",
+      "date": "Thu Feb 05 2026",
+      "category": "Web Design",
+      "thumbnail": "https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+      "excerpt": "Khám phá những xu hướng thiết kế web đang định hình lại trải nghiệm người dùng trong năm 2026, từ AI tạo sinh đến giao diện không gian.",
+      "keywords": "thiết kế web, xu hướng 2026, ui/ux, web design trends, ai design",
+      "body": "# Xu Hướng Thiết Kế Website 2026\n\nNăm 2026 đánh dấu sự chuyển mình mạnh mẽ của công nghệ thiết kế web. Dưới đây là những xu hướng bạn không thể bỏ qua.\n\n## 1. Giao Diện Tương Tác AI\n\nViệc tích hợp **AI** không chỉ dừng lại ở chatbot. Các giao diện giờ đây có khả năng **thích ứng theo thời gian thực** dựa trên hành vi người dùng.\n\n![AI Design](https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80)\n\n## 2. Thiết Kế \"Bento Grid\"\n\nLấy cảm hứng từ hộp cơm Bento của Nhật Bản, kiểu bố cục lưới này vẫn tiếp tục thống trị nhờ khả năng tổ chức thông tin mạch lạc và hiện đại.\n\n*   Tối ưu cho di động\n*   Dễ dàng mở rộng\n*   Thẩm mỹ cao\n\n## 3. Dark Mode Mặc Định\n\nVới sự phổ biến của màn hình OLED, Dark Mode không còn là tùy chọn mà trở thành tiêu chuẩn cho các trang web công nghệ cao.\n\n> \"Thiết kế không chỉ là nó trông như thế nào, mà là nó hoạt động ra sao.\" - Steve Jobs"
+    }
+  ]
+}

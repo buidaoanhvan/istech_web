@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title><%= settings.title %></title>
+    <meta name="description" content="<%= settings.description %>">
+    <meta name="keywords" content="<%= settings.keywords %>">
+    <meta property="og:title" content="<%= settings.title %>">
+    <meta property="og:description" content="<%= settings.description %>">
+    <meta property="og:image" content="<%= settings.og_image %>">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#4169E1', /* Royal Blue */
+                            light: '#6495ED',
+                            dark: '#0047AB',
+                        },
+                        accent: {
+                            DEFAULT: '#5580FF',
+                            glow: '#00C2FF',
+                        },
+                        dark: {
+                            bg: '#030407',
+                            surface: '#0f1218',
+                            border: '#1e293b',
+                        },
+                        light: {
+                            bg: '#ffffff',
+                            surface: '#f8fafc',
+                            border: '#e2e8f0',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Outfit', 'sans-serif'],
+                        body: ['Be Vietnam Pro', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "radial-gradient(circle at center, rgba(65, 105, 225, 0.05) 1px, transparent 1px)",
+                        'grid-pattern-light': "radial-gradient(circle at center, rgba(65, 105, 225, 0.03) 1px, transparent 1px)",
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glow-blob {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, #4169E1 0%, transparent 60%);
+            opacity: 0.15;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .mouse-gradient::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.06), transparent 40%);
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        
+        .dark .mouse-gradient::after {
+             background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.04), transparent 40%);
+        }
+        
+        .mouse-gradient:hover::after { opacity: 1; }
+        
+        .perspective-1000 { perspective: 1000px; }
+    </style>
+</head>
+<body class="bg-light-bg text-slate-800 dark:bg-dark-bg dark:text-slate-100 font-body transition-colors duration-300 bg-[length:32px_32px] bg-grid-pattern-light dark:bg-grid-pattern overflow-x-hidden w-full relative">
+
+    <!-- Scroll Progress Line -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-primary to-accent-glow z-[110] w-0"></div>
+
+    <!-- Header -->
+    <header class="fixed w-full top-0 z-50 bg-white dark:bg-[#030407] border-b border-light-border dark:border-dark-border transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="/" class="block transition-transform hover:scale-105">
+                        <img src="<%= settings.logo || '/logo.png' %>" alt="ISTECH Logo" class="h-12 w-auto dark:invert">
+                    </a>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center space-x-1 bg-light-surface dark:bg-dark-surface p-1 rounded-full border border-light-border dark:border-dark-border">
+                    <a href="/#about" class="px-5 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-all">Giới thiệu</a>
+                    <a href="/#services" class="px-5 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-all">Dịch vụ</a>
+                    <a href="/#pricing" class="px-5 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-all">Bảng giá</a>
+                    <a href="/#process" class="px-5 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-all">Quy trình</a>
+                    <a href="/blog" class="px-5 py-2.5 text-sm font-medium text-slate-900 dark:text-white bg-gray-100 dark:bg-white/10 rounded-full transition-all">Bài viết</a>
+                    <a href="/#contact" class="px-5 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-all">Liên hệ</a>
+                </nav>
+
+                <!-- CTA Button & Theme Toggle & Mobile Menu -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="hidden md:inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-semibold rounded-full text-white bg-gradient-to-br from-primary to-accent-glow hover:shadow-lg hover:shadow-primary/40 transform hover:-translate-y-0.5 transition-all duration-300">
+                        Tư vấn ngay
+                    </a>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/5 rounded-full transition-all" aria-label="Toggle Theme">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+
+                    <button id="mobile-menu-btn" class="md:hidden text-slate-800 dark:text-white p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 focus:outline-none transition-colors">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden fixed inset-0 z-40 bg-white dark:bg-[#030407] transition-all duration-300 opacity-0 scale-95 origin-top-right">
+            <div class="flex flex-col h-full justify-center items-center space-y-8 p-8">
+                <button id="close-menu-btn" class="absolute top-6 right-6 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-2">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                
+                <a href="/#about" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Giới thiệu</a>
+                <a href="/#services" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Dịch vụ</a>
+                <a href="/#pricing" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Bảng giá</a>
+                <a href="/#process" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Quy trình</a>
+                <a href="/blog" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Bài viết</a>
+                <a href="/#contact" class="mobile-link text-3xl font-display font-bold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors">Liên hệ</a>
+                
+                <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="px-8 py-3 rounded-full bg-primary text-white font-bold text-lg shadow-lg shadow-primary/30 mt-4">Tư vấn ngay</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative min-h-screen flex flex-col justify-center pt-32 pb-10 sm:pt-40 sm:pb-20 overflow-hidden">
+            <!-- Floating Shapes (Hero) -->
+            <div class="absolute top-[15%] right-[5%] w-16 h-16 sm:w-24 sm:h-24 text-primary opacity-40 float-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"></path><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg>
+            </div>
+            <div class="absolute bottom-[10%] left-1/2 -translate-x-1/2 font-mono text-xs sm:text-sm text-accent-glow opacity-20 font-bold tracking-widest leading-none float-item text-center pointer-events-none z-0">
+                0101001<br>1010110<br>0011010
+            </div>
+
+            <div class="glow-blob top-1/2 -right-20 transform -translate-y-1/2"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                    <!-- Left Content -->
+                    <div class="hero-content max-w-3xl text-center lg:text-left mx-auto lg:mx-0">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary dark:text-accent-glow text-sm font-semibold mb-6">
+                            <span class="w-2 h-2 rounded-full bg-primary dark:bg-accent-glow shadow-[0_0_10px_currentColor]"></span>
+                            Leading Technology Solutions
+                        </div>
+                        
+                        <h1 class="font-display font-bold text-5xl sm:text-7xl lg:text-8xl leading-[1.1] tracking-tight mb-8 text-slate-900 dark:text-white">
+                            <span class="bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-primary-light">Kiến Tạo</span>
+                            <br>
+                            <span>Tương Lai Số</span>
+                        </h1>
+                        
+                        <p class="text-lg sm:text-2xl text-slate-600 dark:text-slate-400 max-w-xl mb-12 leading-relaxed mx-auto lg:mx-0 font-light">
+                            ISTECH mang đến giải pháp công nghệ toàn diện, từ thiết kế website đẳng cấp đến xây dựng thương hiệu số độc đáo.
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center lg:justify-start">
+                            <a href="/#services" class="group inline-flex items-center justify-center px-6 py-4 border border-transparent text-sm sm:text-base font-bold rounded-full text-white bg-gradient-to-r from-primary to-accent hover:shadow-lg hover:shadow-primary/40 transform hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto whitespace-nowrap">
+                                <span>Dịch Vụ Của Chúng Tôi</span>
+                                <svg class="w-5 h-5 ml-2 -mr-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </a>
+                            <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="group inline-flex items-center justify-center px-6 py-4 border border-slate-200 dark:border-white/10 text-sm sm:text-base font-bold rounded-full text-slate-700 dark:text-white bg-white/50 dark:bg-white/5 backdrop-blur-sm hover:bg-white dark:hover:bg-white/10 hover:border-primary dark:hover:border-primary transform hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto whitespace-nowrap">
+                                <span>Nhận Tư Vấn Miễn Phí</span>
+                                <svg class="w-5 h-5 ml-2 -mr-1 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.066 2 11.082c0 2.723 1.487 5.16 3.826 6.793-.153.957-.796 2.37-1.782 3.257 1.62.247 3.513-.376 4.862-1.423.682.19 1.403.292 2.144.292 5.514 0 10-4.066 10-9.082C21.05 6.066 16.514 2 12 2zm1.668 12.22l-2.73-2.91-5.32 2.91 5.845-6.205 2.73 2.912 5.32-2.912-5.845 6.205z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Image Area (Adaptive per Device) -->
+                    <div class="mt-12 lg:mt-0 w-full relative">
+                        
+                        <!-- 1. MOBILE HERO IMAGE (< 768px): Just the Phone -->
+                        <div class="block md:hidden relative h-[300px] flex items-center justify-center">
+                            <!-- Glow -->
+                            <div class="absolute inset-0 bg-primary/20 blur-3xl rounded-full"></div>
+                            
+                            <!-- Simple Phone Mockup -->
+                            <div class="relative w-[140px] h-[280px] bg-slate-900 rounded-[2rem] border-[6px] border-slate-800 shadow-2xl animate-float" style="animation-duration: 5s;">
+                                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-5 bg-slate-800 rounded-b-xl z-30"></div>
+                                <div class="w-full h-full bg-white dark:bg-slate-900 rounded-[1.5rem] overflow-hidden relative">
+                                    <div class="h-32 bg-primary flex items-center justify-center">
+                                        <div class="w-10 h-10 bg-white/20 rounded-full"></div>
+                                    </div>
+                                    <div class="p-3 space-y-3">
+                                        <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                        <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                        <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                    </div>
+                                    <div class="absolute bottom-4 right-4 w-10 h-10 bg-accent rounded-full shadow-lg flex items-center justify-center text-white font-bold">+</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. TABLET HERO IMAGE (768px - 1024px): Laptop + Phone (Scaled) -->
+                        <div class="hidden md:flex lg:hidden relative h-[400px] items-center justify-center perspective-1000">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-primary/30 to-accent/20 blur-[80px] rounded-full"></div>
+                            
+                            <div class="relative w-[500px] h-[350px] transform scale-90 hover:rotate-y-[-2deg] transition-transform duration-500">
+                                <!-- Laptop Base -->
+                                <div class="absolute top-0 left-0 w-[400px] h-[250px] bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-10">
+                                    <div class="h-6 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center px-3 gap-1.5">
+                                        <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+                                        <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+                                        <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+                                    </div>
+                                    <!-- Rich Mock Content -->
+                                    <div class="p-4 space-y-3">
+                                        <div class="flex justify-between items-center">
+                                            <div class="w-6 h-6 rounded bg-primary"></div>
+                                            <div class="flex gap-2">
+                                                <div class="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                                                <div class="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-3 h-24 bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3">
+                                            <div class="flex-1 space-y-2">
+                                                <div class="w-3/4 h-3 bg-slate-800 dark:bg-white rounded"></div>
+                                                <div class="w-1/2 h-3 bg-primary/50 rounded"></div>
+                                            </div>
+                                            <div class="w-1/3 h-full bg-gradient-to-br from-primary to-accent-glow rounded-lg shadow-lg"></div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-3">
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Phone Overlay -->
+                                <div class="absolute bottom-0 right-10 w-[100px] h-[200px] bg-slate-900 rounded-[1.5rem] border-[4px] border-slate-800 shadow-2xl z-20">
+                                    <div class="w-full h-full bg-white dark:bg-slate-900 rounded-[1.2rem] overflow-hidden relative">
+                                        <div class="h-16 bg-primary flex items-center justify-center">
+                                            <div class="w-6 h-6 bg-white/20 rounded-full"></div>
+                                        </div>
+                                        <div class="p-2 space-y-2">
+                                            <div class="h-10 bg-slate-100 dark:bg-slate-800 rounded-md"></div>
+                                            <div class="h-10 bg-slate-100 dark:bg-slate-800 rounded-md"></div>
+                                        </div>
+                                        <div class="absolute bottom-3 right-3 w-8 h-8 bg-accent rounded-full flex items-center justify-center text-white text-xs font-bold shadow-lg">+</div>
+                                    </div>
+                                </div>
+
+                                <!-- Decorator: Floating Badge (Left) -->
+                                <div class="absolute bottom-12 -left-8 bg-white dark:bg-slate-800 p-2.5 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 z-30 animate-bounce-slow flex items-center gap-2">
+                                    <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 font-bold uppercase">Hiệu Suất</div>
+                                        <div class="font-bold text-sm text-slate-900 dark:text-white">Tối Ưu</div>
+                                    </div>
+                                </div>
+
+                                <!-- Decorator: Code Icon (Top Right) -->
+                                <div class="absolute -top-6 right-20 w-12 h-12 bg-white dark:bg-slate-800 rounded-full shadow-lg border border-slate-100 dark:border-slate-700 flex items-center justify-center text-blue-500 animate-float" style="animation-duration: 4s;">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. PC HERO IMAGE (> 1024px): Full Complex Composition -->
+                        <div class="hidden lg:flex relative perspective-1000 h-[600px] items-center justify-start pl-10">
+                            <!-- Glow -->
+                            <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/30 to-cyan-400/20 opacity-50 blur-[100px] rounded-full"></div>
+                            
+                            <div class="relative w-[600px] h-[400px] transform hover:rotate-y-[-5deg] hover:rotate-x-[2deg] rotate-y-[-10deg] rotate-x-[5deg] transition-transform duration-500">
+                                <!-- Desktop Window -->
+                                <div class="absolute top-0 left-0 w-[450px] h-[300px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-10 animate-float" style="animation-duration: 8s;">
+                                    <div class="h-8 bg-slate-100 dark:bg-slate-800 flex items-center px-4 gap-2 border-b border-slate-200 dark:border-slate-700">
+                                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                        <div class="ml-4 flex-1 h-5 bg-white dark:bg-slate-900 rounded-md shadow-inner flex items-center px-2 text-[10px] text-slate-400">istech.vn</div>
+                                    </div>
+                                    <div class="p-6 space-y-4">
+                                        <div class="flex justify-between items-center">
+                                            <div class="w-8 h-8 rounded bg-primary"></div>
+                                            <div class="flex gap-2">
+                                                <div class="w-16 h-2 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                                                <div class="w-16 h-2 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-4 items-center h-32 bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4">
+                                            <div class="flex-1 space-y-2">
+                                                <div class="w-3/4 h-4 bg-slate-800 dark:bg-white rounded"></div>
+                                                <div class="w-1/2 h-4 bg-primary/50 rounded"></div>
+                                                <div class="w-full h-2 bg-slate-300 dark:bg-slate-600 rounded mt-2"></div>
+                                                <div class="w-full h-2 bg-slate-300 dark:bg-slate-600 rounded"></div>
+                                            </div>
+                                            <div class="w-1/3 h-full bg-gradient-to-br from-primary to-accent-glow rounded-lg shadow-lg"></div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-4">
+                                            <div class="h-20 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                            <div class="h-20 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                            <div class="h-20 bg-slate-100 dark:bg-slate-800 rounded-lg"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mobile Phone -->
+                                <div class="absolute bottom-[-20px] left-[350px] w-[140px] h-[280px] bg-slate-900 rounded-[2rem] border-[6px] border-slate-800 shadow-2xl z-20 animate-float" style="animation-duration: 6s; animation-delay: 1s;">
+                                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-5 bg-slate-800 rounded-b-xl z-30"></div>
+                                    <div class="w-full h-full bg-white dark:bg-slate-900 rounded-[1.5rem] overflow-hidden relative">
+                                        <div class="h-32 bg-primary flex items-center justify-center">
+                                            <div class="w-10 h-10 bg-white/20 rounded-full"></div>
+                                        </div>
+                                        <div class="p-3 space-y-3">
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                            <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-sm"></div>
+                                        </div>
+                                        <div class="absolute bottom-4 right-4 w-10 h-10 bg-accent rounded-full shadow-lg flex items-center justify-center text-white font-bold">+</div>
+                                    </div>
+                                </div>
+
+                                <!-- Badge -->
+                                <div class="absolute bottom-10 -left-10 bg-white dark:bg-slate-800 p-3 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-30 animate-bounce-slow flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-slate-500 font-bold uppercase">Công nghệ</div>
+                                        <div class="font-bold text-slate-900 dark:text-white">Hiện Đại Nhất</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-32 bg-slate-50 dark:bg-[#05060a] relative overflow-hidden">
+            <!-- Floating Shapes (About) -->
+            <div class="absolute top-[10%] left-[5%] grid grid-cols-3 gap-2 opacity-20 text-slate-400 dark:text-slate-600 float-item">
+                <span>+</span><span>+</span><span>+</span><span>+</span><span>+</span><span>+</span><span>+</span><span>+</span><span>+</span>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                    <div class="lg:col-span-7 relative">
+                        <div class="absolute -top-10 -left-10 w-24 h-24 bg-primary/10 rounded-full blur-2xl"></div>
+                        <span class="text-primary dark:text-accent-glow font-bold tracking-widest uppercase mb-6 block text-sm">Về ISTECH</span>
+                        <h2 class="font-display text-4xl sm:text-6xl font-bold mb-8 text-slate-900 dark:text-white leading-[1.1]">
+                            Đối tác tin cậy cho <br>
+                            <span class="text-primary dark:text-light-blue">Giải pháp chuyển đổi số</span>
+                        </h2>
+                        <div class="prose prose-lg dark:prose-invert max-w-none">
+                            <p class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-[1.8]">
+                                Tại ISTECH, chúng tôi không chỉ tạo ra website, chúng tôi kiến tạo những trải nghiệm số giúp doanh nghiệp kết nối hiệu quả với khách hàng.
+                            </p>
+                            <p class="text-slate-600 dark:text-slate-400 mb-10 leading-[1.8]">
+                                Với tư duy thiết kế hiện đại và nền tảng công nghệ vững chắc, ISTECH cam kết mang lại những sản phẩm chất lượng cao, chuẩn SEO và tối ưu hóa hiệu suất kinh doanh cho bạn.
+                            </p>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 sm:gap-12 border-t border-slate-200 dark:border-white/10 pt-10">
+                            <div>
+                                <span class="stat-number block text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-2 tracking-tight">5+</span>
+                                <span class="text-xs sm:text-sm text-slate-500 font-medium uppercase tracking-wide">Năm kinh nghiệm</span>
+                            </div>
+                            <div>
+                                <span class="stat-number block text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-2 tracking-tight">100+</span>
+                                <span class="text-xs sm:text-sm text-slate-500 font-medium uppercase tracking-wide">Dự án thành công</span>
+                            </div>
+                            <div>
+                                <span class="stat-number block text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-2 tracking-tight">99%</span>
+                                <span class="text-xs sm:text-sm text-slate-500 font-medium uppercase tracking-wide">Hài lòng</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 relative group">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-primary to-accent-glow opacity-20 blur-3xl rounded-full transform rotate-12 group-hover:rotate-45 transition-transform duration-700"></div>
+                        <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border border-white/10 dark:border-white/5 aspect-[1/1.3] lg:aspect-[1/1.4]">
+                            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800" alt="ISTECH Team" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105">
+                            <div class="absolute bottom-4 left-4 right-4 sm:bottom-8 sm:left-8 sm:right-8 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-xl border border-white/20 dark:border-white/10 animate-bounce-slow">
+                                <div class="flex items-center gap-3 sm:gap-4 mb-2 sm:mb-3">
+                                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400">
+                                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    </div>
+                                    <span class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Chất lượng cam kết</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">Chúng tôi luôn đặt sự hài lòng của khách hàng lên hàng đầu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-32 relative border-t border-slate-200 dark:border-dark-border overflow-hidden">
+             <!-- Floating Shapes (Services) -->
+            <div class="absolute top-[20%] right-[10%] text-blue-400 opacity-40 w-12 h-12 sm:w-16 sm:h-16 float-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 6L2 12l6 6M16 6l6 12-6 6"></path></svg>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center max-w-4xl mx-auto mb-24">
+                    <h2 class="font-display text-4xl sm:text-6xl font-bold mb-8 text-slate-900 dark:text-white tracking-tight">Dịch Vụ Cốt Lõi</h2>
+                    <p class="text-xl text-slate-600 dark:text-slate-400 font-light max-w-2xl mx-auto">Chúng tôi kết hợp nghệ thuật và công nghệ để tạo ra những sản phẩm số hoàn hảo.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16" id="services-grid">
+                    <!-- Card 1 -->
+                    <div class="service-card mouse-gradient group relative p-8 rounded-3xl bg-light-surface dark:bg-dark-surface/60 backdrop-blur-md border border-light-border dark:border-dark-border hover:border-primary dark:hover:border-primary transition-all duration-300 hover:-translate-y-2 overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent-glow/10 flex items-center justify-center text-primary dark:text-accent-glow border border-primary/20 mb-8 transition-transform group-hover:scale-110 duration-500">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-4 text-slate-900 dark:text-white group-hover:text-primary transition-colors">Thiết Kế UI/UX</h3>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Giao diện người dùng hiện đại, tối ưu trải nghiệm và phản ánh đúng bản sắc thương hiệu của doanh nghiệp.</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="service-card mouse-gradient group relative p-8 rounded-3xl bg-light-surface dark:bg-dark-surface/60 backdrop-blur-md border border-light-border dark:border-dark-border hover:border-primary dark:hover:border-primary transition-all duration-300 hover:-translate-y-2 overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent-glow/10 flex items-center justify-center text-primary dark:text-accent-glow border border-primary/20 mb-8 transition-transform group-hover:scale-110 duration-500">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-4 text-slate-900 dark:text-white group-hover:text-primary transition-colors">Web Development</h3>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Xây dựng website hiệu năng cao, bảo mật tốt, chuẩn SEO và tương thích trên mọi thiết bị di động.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="service-card mouse-gradient group relative p-8 rounded-3xl bg-light-surface dark:bg-dark-surface/60 backdrop-blur-md border border-light-border dark:border-dark-border hover:border-primary dark:hover:border-primary transition-all duration-300 hover:-translate-y-2 overflow-hidden">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent-glow/10 flex items-center justify-center text-primary dark:text-accent-glow border border-primary/20 mb-8 transition-transform group-hover:scale-110 duration-500">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-4 text-slate-900 dark:text-white group-hover:text-primary transition-colors">Digital Branding</h3>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Định hình chiến lược thương hiệu số, từ logo, nhận diện cho đến cách xuất hiện trên môi trường online.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-32 bg-slate-50 dark:bg-[#05060a] relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center max-w-4xl mx-auto mb-20">
+                    <h2 class="font-display text-4xl sm:text-6xl font-bold mb-8 text-slate-900 dark:text-white tracking-tight">Bảng Giá Dịch Vụ</h2>
+                    <p class="text-xl text-slate-600 dark:text-slate-400 font-light max-w-2xl mx-auto">Chọn gói dịch vụ phù hợp nhất với nhu cầu và ngân sách của bạn.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+                    <!-- Plan 1 -->
+                    <div class="bg-white dark:bg-dark-surface rounded-3xl p-8 border border-slate-200 dark:border-dark-border hover:border-primary transition-all duration-300 flex flex-col hover:-translate-y-2 hover:shadow-2xl">
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2 uppercase">Landing Page<br>Chuyển Đổi</h3>
+                            <p class="text-sm text-slate-500 mb-6 h-10">Chạy quảng cáo, thu lead, ra mắt sản phẩm.</p>
+                            <div class="text-3xl font-bold text-primary dark:text-accent-glow">5.000.000đ<span class="text-lg text-slate-400">+</span></div>
+                        </div>
+                        <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-600 dark:text-slate-400">
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tiêu chuẩn UI/UX cao, tối ưu tỷ lệ chuyển đổi</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Phân tích mục tiêu trước khi thiết kế</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Thiết kế từng section theo hành vi khách hàng</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tối ưu tốc độ tải trang</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Kết nối Email Marketing, CRM</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Chuẩn SEO, thân thiện di động</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tích hợp Form đăng ký, Chatbot, Popup</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Bàn giao source code</li>
+                        </ul>
+                        <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="w-full py-4 rounded-full bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-bold text-center hover:bg-primary hover:text-white transition-colors">Liên hệ tư vấn</a>
+                    </div>
+
+                    <!-- Plan 2 -->
+                    <div class="bg-white dark:bg-dark-surface rounded-3xl p-8 border border-slate-200 dark:border-dark-border hover:border-primary transition-all duration-300 flex flex-col hover:-translate-y-2 hover:shadow-2xl">
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2 uppercase">Website<br>Cơ Bản</h3>
+                            <p class="text-sm text-slate-500 mb-6 h-10">Cá nhân, hộ kinh doanh nhỏ, làm nhanh gọn.</p>
+                            <div class="text-3xl font-bold text-primary dark:text-accent-glow">8.000.000đ<span class="text-lg text-slate-400">+</span></div>
+                        </div>
+                        <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-600 dark:text-slate-400">
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Giao diện web dựng theo mẫu đề xuất</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tư vấn tên miền & hosting phù hợp</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> 99+ mẫu theme đẹp, độc đáo, đa ngành</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tùy biến màu sắc theo thương hiệu</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Responsive trên mọi thiết bị</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Thời gian hoàn thành: 15+ ngày</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Có thể nâng cấp gói cao hơn</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Backup, bảo trì kỹ thuật</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Bàn giao source code</li>
+                        </ul>
+                        <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="w-full py-4 rounded-full bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-bold text-center hover:bg-primary hover:text-white transition-colors">Liên hệ tư vấn</a>
+                    </div>
+
+                    <!-- Plan 3 (Highlight) -->
+                    <div class="bg-slate-900 dark:bg-slate-800 rounded-3xl p-8 border-2 border-primary relative hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 flex flex-col">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-primary to-accent px-4 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider">Phổ biến nhất</div>
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-xl text-white mb-2 uppercase">Website<br>Doanh Nghiệp</h3>
+                            <p class="text-sm text-slate-400 mb-6 h-10">Doanh nghiệp vừa, thương hiệu cá nhân mạnh.</p>
+                            <div class="text-3xl font-bold text-white">12.000.000đ<span class="text-lg text-slate-500">+</span></div>
+                        </div>
+                        <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-300">
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Thiết kế UI/UX riêng theo ngành nghề</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Tư vấn tên miền & hosting phù hợp</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Trang giới thiệu, dịch vụ, sản phẩm, tin tức...</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Quản lý dễ dàng, CMS tùy chỉnh</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Chuẩn SEO, tối ưu tốc độ</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Tích hợp cổng thanh toán (Momo, VNPAY...)</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Dashboard quản trị đơn hàng, khách hàng</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Mở rộng CRM / Booking sau này</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Backup, bảo trì kỹ thuật</li>
+                            <li class="flex gap-3"><span class="text-primary">✓</span> Bàn giao source code</li>
+                        </ul>
+                        <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="w-full py-4 rounded-full bg-gradient-to-r from-primary to-accent text-white font-bold text-center hover:shadow-lg transition-shadow">Liên hệ tư vấn</a>
+                    </div>
+
+                    <!-- Plan 4 -->
+                    <div class="bg-white dark:bg-dark-surface rounded-3xl p-8 border border-slate-200 dark:border-dark-border hover:border-primary transition-all duration-300 flex flex-col hover:-translate-y-2 hover:shadow-2xl">
+                        <div class="mb-6">
+                            <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2 uppercase">Website<br>Hệ Thống</h3>
+                            <p class="text-sm text-slate-500 mb-6 h-10">Doanh nghiệp lớn, tổ chức giáo dục, sàn TMĐT.</p>
+                            <div class="text-3xl font-bold text-primary dark:text-accent-glow">30.000.000đ<span class="text-lg text-slate-400">+</span></div>
+                        </div>
+                        <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-600 dark:text-slate-400">
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Thiết kế hệ thống UI/UX chuyên sâu</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tư vấn chiến lược & phân tích nghiệp vụ</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> CMS nâng cao, Module CRM mini</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Dashboard quản trị tùy biến theo nhu cầu</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Hệ thống phân quyền chi tiết</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> CRM mini theo dõi khách hàng</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Tích hợp hệ thống quản lý (ERP, LMS...)</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Bảo hành dài hạn & nâng cấp chức năng</li>
+                            <li class="flex gap-3"><span class="text-green-500">✓</span> Bàn giao source code</li>
+                        </ul>
+                        <a href="<%= settings.consultation_link || '#' %>" target="_blank" class="w-full py-4 rounded-full bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white font-bold text-center hover:bg-primary hover:text-white transition-colors">Liên hệ tư vấn</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Section -->
+        <section id="process" class="py-32 relative overflow-hidden">
+             <!-- Floating Shapes (Process) -->
+            <div class="absolute bottom-[20%] left-[10%] w-16 h-16 sm:w-20 sm:h-20 text-purple-500 opacity-40 float-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v10m0 0l7 4m-7-4l-7 4"></path><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.2"></circle></svg>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center max-w-3xl mx-auto mb-20">
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold mb-6 text-slate-900 dark:text-white">Quy Trình Làm Việc</h2>
+                    <p class="text-lg text-slate-600 dark:text-slate-400">Đơn giản hóa quy trình để đạt hiệu quả tối đa.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+                    <!-- Connecting Line (Desktop) -->
+                    <div class="hidden md:block absolute top-12 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent -z-10"></div>
+
+                    <!-- Step 1 -->
+                    <div class="relative group">
+                        <div class="w-24 h-24 mx-auto bg-light-surface dark:bg-dark-surface rounded-full border-4 border-light-surface dark:border-dark-bg flex items-center justify-center text-3xl font-bold text-primary dark:text-accent-glow shadow-xl mb-8 relative z-10 group-hover:scale-110 transition-transform duration-300">
+                            1
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-center mb-4 text-slate-900 dark:text-white">Tư Vấn & Khảo Sát</h3>
+                        <p class="text-center text-slate-600 dark:text-slate-400 text-sm leading-relaxed">Lắng nghe nhu cầu, phân tích đối thủ và đề xuất giải pháp phù hợp nhất.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative group">
+                        <div class="w-24 h-24 mx-auto bg-light-surface dark:bg-dark-surface rounded-full border-4 border-light-surface dark:border-dark-bg flex items-center justify-center text-3xl font-bold text-primary dark:text-accent-glow shadow-xl mb-8 relative z-10 group-hover:scale-110 transition-transform duration-300">
+                            2
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-center mb-4 text-slate-900 dark:text-white">Thiết Kế & UI/UX</h3>
+                        <p class="text-center text-slate-600 dark:text-slate-400 text-sm leading-relaxed">Phác thảo giao diện (Wireframe) và thiết kế chi tiết (Visual Design).</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative group">
+                        <div class="w-24 h-24 mx-auto bg-light-surface dark:bg-dark-surface rounded-full border-4 border-light-surface dark:border-dark-bg flex items-center justify-center text-3xl font-bold text-primary dark:text-accent-glow shadow-xl mb-8 relative z-10 group-hover:scale-110 transition-transform duration-300">
+                            3
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-center mb-4 text-slate-900 dark:text-white">Lập Trình & Dev</h3>
+                        <p class="text-center text-slate-600 dark:text-slate-400 text-sm leading-relaxed">Hiện thực hóa thiết kế với các công nghệ web mới nhất, chuẩn SEO.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative group">
+                        <div class="w-24 h-24 mx-auto bg-light-surface dark:bg-dark-surface rounded-full border-4 border-light-surface dark:border-dark-bg flex items-center justify-center text-3xl font-bold text-primary dark:text-accent-glow shadow-xl mb-8 relative z-10 group-hover:scale-110 transition-transform duration-300">
+                            4
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-center mb-4 text-slate-900 dark:text-white">Bàn Giao & Hỗ Trợ</h3>
+                        <p class="text-center text-slate-600 dark:text-slate-400 text-sm leading-relaxed">Hướng dẫn sử dụng, bàn giao source code và bảo hành trọn đời.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section id="blog" class="py-32 bg-slate-50 dark:bg-[#05060a] border-t border-slate-200 dark:border-dark-border">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-end mb-16">
+                    <div>
+                        <h2 class="font-display text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-4">Kiến Thức & Tin Tức</h2>
+                        <p class="text-lg text-slate-600 dark:text-slate-400">Cập nhật xu hướng công nghệ mới nhất.</p>
+                    </div>
+                    <a href="/blog" class="hidden md:inline-flex items-center font-semibold text-primary hover:text-primary-dark dark:hover:text-accent-glow transition-colors">
+                        Xem tất cả bài viết <span class="ml-2">→</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <% posts.forEach(function(post) { %>
+                    <a href="/blog/<%= post.slug %>" class="group bg-white dark:bg-dark-surface rounded-2xl overflow-hidden border border-slate-200 dark:border-dark-border hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 block">
+                        <div class="aspect-video overflow-hidden">
+                            <img src="<%= post.thumbnail || 'https://via.placeholder.com/800x600' %>" alt="<%= post.title %>" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center gap-2 mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                <span class="text-primary"><%= post.category %></span>
+                                <span>•</span>
+                                <span><%= post.date %></span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-primary transition-colors line-clamp-2"><%= post.title %></h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3"><%= post.excerpt %></p>
+                        </div>
+                    </a>
+                    <% }); %>
+                    
+                    <% if (!posts || posts.length === 0) { %>
+                    <!-- Fallback if no posts -->
+                     <article class="group bg-white dark:bg-dark-surface rounded-2xl overflow-hidden border border-slate-200 dark:border-dark-border hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 col-span-3 text-center py-10">
+                        <p class="text-slate-500">Chưa có bài viết nào.</p>
+                     </article>
+                    <% } %>
+                </div>
+                
+                <div class="mt-8 text-center md:hidden">
+                    <a href="/blog" class="inline-flex items-center font-semibold text-primary hover:text-primary-dark dark:hover:text-accent-glow transition-colors">
+                        Xem tất cả bài viết <span class="ml-2">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="contact" class="pt-24 pb-12 bg-slate-50 dark:bg-[#05060a] border-t border-slate-200 dark:border-dark-border relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none">
+                <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl"></div>
+                <div class="absolute top-0 left-0 w-[300px] h-[300px] bg-accent-glow/5 rounded-full blur-3xl"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
+                    <!-- Column 1: Company Info (5 cols) -->
+                    <div class="lg:col-span-5 space-y-8">
+                        <div>
+                            <!-- Logo & Name Layout -->
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="flex-shrink-0">
+                                    <img src="<%= settings.logo || '/logo.png' %>" alt="ISTECH" class="h-14 w-auto dark:invert">
+                                </div>
+                                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white uppercase leading-tight max-w-[250px]">
+                                    CÔNG TY TNHH CÔNG NGHỆ SỐ ISTECH
+                                </h3>
+                            </div>
+                            
+                            <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-sm">
+                                Đơn vị tiên phong cung cấp giải pháp chuyển đổi số toàn diện. Chúng tôi cam kết mang lại giá trị thực thông qua công nghệ hiện đại và tư duy thiết kế đột phá.
+                            </p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Address -->
+                            <div class="flex items-start gap-4 group">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-1 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <span class="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Địa chỉ</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium"><%= settings.address || '' %></span>
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="flex items-start gap-4 group">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-1 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                </div>
+                                <div>
+                                    <span class="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Hotline</span>
+                                    <a href="tel:<%= (settings.hotline || '').replace(/\s+/g, '') %>" class="text-slate-700 dark:text-slate-300 font-bold hover:text-primary dark:hover:text-primary transition-colors text-lg"><%= settings.hotline %></a>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="flex items-start gap-4 group">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-1 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <span class="block text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Email</span>
+                                    <a href="mailto:<%= settings.email || '' %>" class="text-slate-700 dark:text-slate-300 font-medium hover:text-primary dark:hover:text-primary transition-colors"><%= settings.email || '' %></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Quick Links (3 cols) -->
+                    <div class="lg:col-span-3">
+                        <h4 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-6">Liên Kết Nhanh</h4>
+                        <ul class="space-y-4">
+                            <li><a href="/#about" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>Giới Thiệu</a></li>
+                            <li><a href="/#services" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>Dịch Vụ</a></li>
+                            <li><a href="/#process" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>Quy Trình</a></li>
+                            <li><a href="/#contact" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>Liên Hệ</a></li>
+                        </ul>
+                        
+                        <div class="mt-8">
+                            <h4 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-4">Mạng Xã Hội</h4>
+                            <div class="flex gap-3">
+                                <a href="https://www.facebook.com/profile.php?id=61586551080692&locale=vi_VN" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white hover:border-primary transition-all">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white hover:border-primary transition-all">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white hover:border-primary transition-all">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Map (4 cols) -->
+                    <div class="lg:col-span-4">
+                        <div class="h-full min-h-[300px] w-full bg-slate-200 dark:bg-dark-surface rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-dark-border relative group">
+                            <!-- Map Iframe -->
+                            <iframe 
+                                src="https://maps.google.com/maps?q=37+Đường+An+Phú+Đông+13,+Phường+An+Phú+Đông,+Quận+12,+Hồ+Chí+Minh&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                                width="100%" 
+                                height="100%" 
+                                style="border:0; min-height: 300px;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade"
+                                class="grayscale group-hover:grayscale-0 transition-all duration-500 opacity-90 group-hover:opacity-100"
+                            ></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Copyright -->
+                <div class="border-t border-slate-200 dark:border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-slate-500 text-sm">&copy; 2026 ISTECH Co., Ltd. All rights reserved.</p>
+                    <div class="flex gap-6 text-sm text-slate-500">
+                        <a href="#" class="hover:text-primary">Điều khoản</a>
+                        <a href="#" class="hover:text-primary">Bảo mật</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Register ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Animations ---
+
+        // Global Scroll Progress
+        gsap.to("#scroll-progress", {
+            width: "100%",
+            ease: "none",
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0
+            }
+        });
+
+        // Floating Items Per Section
+        gsap.utils.toArray(".float-item").forEach(item => {
+            gsap.to(item, {
+                y: "random(-20, 20)",
+                rotation: "random(-10, 10)",
+                duration: "random(4, 8)",
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                scrollTrigger: {
+                    trigger: item.closest("section") || "body",
+                    toggleActions: "play pause resume pause"
+                }
+            });
+        });
+        
+        // Hero Section Animation
+        try {
+            const heroTl = gsap.timeline();
+            heroTl.from(".hero-content > *", {
+                y: 30,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.15,
+                ease: "power3.out",
+                delay: 0.2
+            });
+            
+            gsap.to(".glow-blob", {
+                yPercent: 50,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+        } catch (e) { console.error("Hero Anim Error", e); }
+
+        // Service Cards (Safe - No movement to prevent misalignment)
+        try {
+            // GSAP animation removed to fix alignment issues reported by user
+        } catch (e) { console.error("Service Anim Error", e); }
+
+        // About Section
+        try {
+            gsap.from("#about .grid > div", {
+                scrollTrigger: {
+                    trigger: "#about",
+                    start: "top 80%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power3.out"
+            });
+        } catch (e) { console.error("About Anim Error", e); }
+
+        // Pricing Section (Safe - No movement)
+        try {
+            // Animation removed
+        } catch (e) { console.error("Pricing Anim Error", e); }
+
+        // Process Steps (Safe - No movement)
+        try {
+            // Animation removed
+        } catch (e) { console.error("Process Anim Error", e); }
+
+        // Footer Reveal
+        try {
+            gsap.from("footer > div", {
+                scrollTrigger: {
+                    trigger: "footer",
+                    start: "top 90%",
+                },
+                y: 30,
+                opacity: 0,
+                duration: 1,
+                ease: "power2.out"
+            });
+        } catch (e) { console.error("Footer Anim Error", e); }
+
+        // Stats Counter (Risky - Keep Last)
+        try {
+            const stats = document.querySelectorAll(".stat-number");
+            if (stats.length > 0) {
+                stats.forEach(stat => {
+                    const originalText = stat.innerText;
+                    const endValue = parseInt(originalText.replace(/[^0-9]/g, ''));
+                    const suffix = originalText.replace(/[0-9]/g, '');
+                    
+                    if (isNaN(endValue)) return; // Skip if invalid
+
+                    // Set initial state
+                    stat.innerText = "0" + suffix;
+
+                    const counter = { val: 0 };
+                    
+                    gsap.to(counter, {
+                        val: endValue,
+                        duration: 2,
+                        scrollTrigger: {
+                            trigger: stat,
+                            start: "top 85%",
+                            once: true
+                        },
+                        ease: "power2.out",
+                        onUpdate: () => {
+                            stat.innerText = Math.ceil(counter.val) + suffix;
+                        }
+                    });
+                });
+            }
+        } catch (e) { console.error("Stats Anim Error", e); }
+
+        // --- Logic (Menu, Theme) ---
+
+        // Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function toggleMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                gsap.fromTo(mobileMenu, 
+                    { opacity: 0, scale: 0.95 },
+                    { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }
+                );
+                // Stagger links
+                gsap.fromTo(".mobile-link", 
+                    { y: 20, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.4, stagger: 0.1, delay: 0.1 }
+                );
+                document.body.style.overflow = 'hidden';
+            } else {
+                gsap.to(mobileMenu, {
+                    opacity: 0,
+                    scale: 0.95,
+                    duration: 0.2,
+                    onComplete: () => {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+                document.body.style.overflow = '';
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMenu);
+        closeMenuBtn.addEventListener('click', toggleMenu);
+        
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // Theme Toggle Logic
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        
+        if (savedTheme === 'light' || (!savedTheme && systemTheme === 'light')) {
+            html.classList.remove('dark');
+        } else {
+            html.classList.add('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Hover effect for service cards
+        const cards = document.getElementById("services-grid");
+        if(cards) {
+            cards.onmousemove = e => {
+                for(const card of document.getElementsByClassName("service-card")) {
+                    const rect = card.getBoundingClientRect(),
+                          x = e.clientX - rect.left,
+                          y = e.clientY - rect.top;
+
+                    card.style.setProperty("--mouse-x", `${x}px`);
+                    card.style.setProperty("--mouse-y", `${y}px`);
+                };
+            }
+        }
+    </script>
+</body>
+</html>
